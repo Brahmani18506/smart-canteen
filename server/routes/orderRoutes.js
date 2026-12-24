@@ -2,8 +2,8 @@
 const express = require("express");
 const router = express.Router();
 
-const Order = require("../models/Order");
-const Food = require("../models/Food");
+const Order = require("../models/order");
+const Food = require("../models/food");
 
 // 1. Place a new order
 router.post("/", async (req, res) => {

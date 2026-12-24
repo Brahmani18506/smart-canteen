@@ -2,7 +2,7 @@
 const mongoose = require("mongoose");
 require("dotenv").config();
 
-const Food = require("./models/Food");
+const Food = require("./models/food");
 
 const foods = [
     // TIFFIN
