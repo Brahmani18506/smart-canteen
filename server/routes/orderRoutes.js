@@ -97,23 +97,29 @@ router.get("/", async (req, res) => {
 // 3. Update order status
 router.patch("/:id/status", async (req, res) => {
     try {
-        const allowedStatuses = [
-            "Order Placed",
-            "Preparing",
-            "Ready for Pickup",
-            "Collected",
-            "Cancelled"
-        ];
+        const statusMap = {
+            "Order Placed": "Order Placed",
+            "Preparing": "Preparing",
+            "Ready": "Ready for Pickup",
+            "Ready for Pickup": "Ready for Pickup",
+            "Completed": "Collected",
+            "Collected": "Collected",
+            "Cancelled": "Cancelled"
+        };
 
-        if (!allowedStatuses.includes(req.body.status)) {
+        const requestedStatus = req.body.status;
+        const newStatus = statusMap[requestedStatus];
+
+        if (!newStatus) {
             return res.status(400).json({
-                message: "Invalid order status"
+                message: "Invalid order status",
+                receivedStatus: requestedStatus
             });
         }
 
         const order = await Order.findByIdAndUpdate(
             req.params.id,
-            { status: req.body.status },
+            { status: newStatus },
             { new: true, runValidators: true }
         );
 
@@ -123,7 +129,10 @@ router.patch("/:id/status", async (req, res) => {
             });
         }
 
-        res.json(order);
+        res.json({
+            message: "Order status updated successfully",
+            order
+        });
 
     } catch (error) {
         res.status(400).json({

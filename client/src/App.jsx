@@ -1,7 +1,8 @@
 
 import { useState, useEffect } from "react";
 
-const API_URL = "http://localhost:5000/api";
+// Replace this with your actual Render backend URL
+const API_URL = import.meta.env.VITE_API_URL;
 
 function App() {
     // FOOD MENU
@@ -52,9 +53,11 @@ function App() {
 
             setFoods(formattedFoods);
             setFoodError("");
+
         } catch (error) {
             console.error(error);
             setFoodError("Unable to load food items. Please try again.");
+
         } finally {
             setLoadingFoods(false);
         }
@@ -79,6 +82,7 @@ function App() {
             }));
 
             setOrders(formattedOrders);
+
         } catch (error) {
             console.error("Order fetching error:", error);
         }
@@ -117,6 +121,7 @@ function App() {
                         : item
                 )
             );
+
         } else {
             setCart([
                 ...cart,
@@ -201,7 +206,7 @@ function App() {
             const newOrder = {
                 ...result,
                 orderId: result._id,
-                pickupPin: Math.floor(1000 + Math.random() * 9000),
+                pickupPin: result.pickupPin,
                 rollNumber,
                 phone,
                 total: result.totalAmount,
@@ -223,6 +228,7 @@ function App() {
         } catch (error) {
             console.error(error);
             setOrderError(error.message);
+
         } finally {
             setPlacingOrder(false);
         }
@@ -231,6 +237,23 @@ function App() {
     // UPDATE ORDER STATUS
     const updateOrderStatus = async (orderId, newStatus) => {
         try {
+            const statusMap = {
+                "Pending": "Order Placed",
+                "Order Placed": "Order Placed",
+                "Preparing": "Preparing",
+                "Ready": "Ready for Pickup",
+                "Ready for Pickup": "Ready for Pickup",
+                "Completed": "Collected",
+                "Collected": "Collected",
+                "Cancelled": "Cancelled"
+            };
+
+            const backendStatus = statusMap[newStatus];
+
+            if (!backendStatus) {
+                throw new Error("Invalid order status");
+            }
+
             const response = await fetch(
                 `${API_URL}/orders/${orderId}/status`,
                 {
@@ -239,7 +262,7 @@ function App() {
                         "Content-Type": "application/json"
                     },
                     body: JSON.stringify({
-                        status: newStatus
+                        status: backendStatus
                     })
                 }
             );
@@ -250,17 +273,25 @@ function App() {
                 throw new Error(result.message || "Status update failed");
             }
 
+            const updatedOrder = result.order;
+
             setOrders((previousOrders) =>
                 previousOrders.map((order) =>
                     order.orderId === orderId
-                        ? { ...order, status: result.status }
+                        ? {
+                            ...order,
+                            status: updatedOrder.status
+                        }
                         : order
                 )
             );
 
             setPlacedOrder((previousOrder) =>
                 previousOrder && previousOrder.orderId === orderId
-                    ? { ...previousOrder, status: result.status }
+                    ? {
+                        ...previousOrder,
+                        status: updatedOrder.status
+                    }
                     : previousOrder
             );
 
@@ -315,13 +346,13 @@ function App() {
     // ORDER COUNTS
     const pendingOrders = orders.filter(
         (order) =>
-            order.status === "Pending" ||
+            order.status === "Order Placed" ||
             order.status === "Preparing" ||
-            order.status === "Ready"
+            order.status === "Ready for Pickup"
     ).length;
 
     const completedOrders = orders.filter(
-        (order) => order.status === "Completed"
+        (order) => order.status === "Collected"
     ).length;
 
     return (
@@ -744,7 +775,6 @@ function App() {
             `}</style>
 
             {/* NAVBAR */}
-
             <nav className="navbar">
                 <h2>🍴 Smart Canteen</h2>
 
@@ -782,7 +812,6 @@ function App() {
             </nav>
 
             {/* STUDENT INTERFACE */}
-
             {view === "student" && (
                 <>
                     <section className="hero">
@@ -806,14 +835,11 @@ function App() {
                     </section>
 
                     {/* FOOD MENU */}
-
                     <section className="menu" id="menu">
                         <h2>Today's Menu</h2>
                         <p>Fresh food, just a few clicks away!</p>
 
-                        {loadingFoods && (
-                            <p>Loading food items...</p>
-                        )}
+                        {loadingFoods && <p>Loading food items...</p>}
 
                         {foodError && (
                             <div className="error-message">
@@ -871,7 +897,6 @@ function App() {
                     </section>
 
                     {/* CART */}
-
                     {showCart && (
                         <section className="cart-section" id="cart-section">
                             <h2>My Shopping Cart 🛒</h2>
@@ -925,7 +950,6 @@ function App() {
                     )}
 
                     {/* CHECKOUT */}
-
                     {showCheckout && (
                         <section className="checkout-section">
                             <h2>Complete Your Order 🛒</h2>
@@ -981,7 +1005,6 @@ function App() {
                     )}
 
                     {/* ORDER CONFIRMATION */}
-
                     {placedOrder && (
                         <section className="confirmation-section">
                             <h2>🎉 Order Placed Successfully!</h2>
@@ -1013,7 +1036,6 @@ function App() {
                     )}
 
                     {/* MY ORDERS */}
-
                     <section className="menu">
                         <h2>My Orders</h2>
 
@@ -1023,9 +1045,7 @@ function App() {
                             orders.map((order) => (
                                 <div className="order-card" key={order.orderId}>
                                     <h3>Order ID: {order.orderId}</h3>
-
                                     <p>Total: ₹{order.total}</p>
-
                                     <p>
                                         Status: <strong>{order.status}</strong>
                                     </p>
@@ -1037,7 +1057,6 @@ function App() {
             )}
 
             {/* MANAGER DASHBOARD */}
-
             {view === "manager" && (
                 <section className="dashboard">
                     <h1>Welcome, Canteen Manager 👨‍🍳</h1>
@@ -1057,7 +1076,6 @@ function App() {
                     </button>
 
                     {/* STATISTICS */}
-
                     <div className="stats-container">
                         <div className="stat-card">
                             <h2>{orders.length}</h2>
@@ -1076,7 +1094,6 @@ function App() {
                     </div>
 
                     {/* FOOD AVAILABILITY */}
-
                     <h2 className="dashboard-heading">
                         Food Availability Management
                     </h2>
@@ -1120,7 +1137,6 @@ function App() {
                     )}
 
                     {/* INCOMING ORDERS */}
-
                     <h2 className="dashboard-heading">
                         Incoming Student Orders 📋
                     </h2>
@@ -1176,10 +1192,10 @@ function App() {
                                         updateOrderStatus(order.orderId, e.target.value)
                                     }
                                 >
-                                    <option value="Pending">Pending</option>
+                                    <option value="Order Placed">Order Placed</option>
                                     <option value="Preparing">Preparing</option>
-                                    <option value="Ready">Ready</option>
-                                    <option value="Completed">Completed</option>
+                                    <option value="Ready for Pickup">Ready for Pickup</option>
+                                    <option value="Collected">Completed</option>
                                     <option value="Cancelled">Cancelled</option>
                                 </select>
                             </div>
