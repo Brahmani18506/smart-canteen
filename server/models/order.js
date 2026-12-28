@@ -1,81 +1,33 @@
-
 const mongoose = require("mongoose");
 
 const orderSchema = new mongoose.Schema(
-    {
-        studentName: {
-            type: String,
-            required: true
-        },
-
-        rollNumber: {
-            type: String,
-            required: true
-        },
-
-        phone: {
-            type: String,
-            required: true
-        },
-
-        pickupPin: {
-            type: String,
-            required: true
-        },
-
-        isPickupVerified: {
-            type: Boolean,
-            default: false
-        },
-
-        items: [
-            {
-                foodId: {
-                    type: mongoose.Schema.Types.ObjectId,
-                    ref: "Food",
-                    required: true
-                },
-
-                name: {
-                    type: String,
-                    required: true
-                },
-
-                price: {
-                    type: Number,
-                    required: true
-                },
-
-                quantity: {
-                    type: Number,
-                    required: true,
-                    min: 1
-                }
-            }
-        ],
-
-        totalAmount: {
-            type: Number,
-            required: true
-        },
-
-        status: {
-            type: String,
-            enum: [
-                "Order Placed",
-                "Preparing",
-                "Ready for Pickup",
-                "Collected",
-                "Cancelled"
-            ],
-            default: "Order Placed"
-        }
+  {
+    studentId: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: "User",
+      required: true,
     },
-    {
-        timestamps: true
-    }
+    studentName: { type: String, required: true, trim: true },
+    rollNumber: { type: String, required: true, trim: true },
+    phone: { type: String, required: true, trim: true },
+    items: [
+      {
+        foodId: {
+          type: mongoose.Schema.Types.ObjectId,
+          ref: "Food",
+        },
+        name: { type: String, required: true },
+        price: { type: Number, required: true },
+        quantity: { type: Number, required: true },
+      },
+    ],
+    totalAmount: { type: Number, required: true },
+    pickupPin: { type: String, default: "" },
+    status: { type: String, default: "Pending" },
+    preferences: { type: [String], default: [] },
+    specialInstructions: { type: String, default: "" },
+  },
+  { timestamps: true }
 );
 
-const Order = mongoose.model("Order", orderSchema);
-
-module.exports = Order;
+module.exports = mongoose.model("Order", orderSchema);

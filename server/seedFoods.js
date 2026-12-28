@@ -18,7 +18,7 @@ const foods = [
         price: 40,
         category: "Tiffin",
         description: "Soft idlis served with hot sambar",
-        image: "https://media-assets.swiggy.com/swiggy/image/upload/fl_lossy%2Cf_auto%2Cq_auto%2Cw_300%2Ch_300%2Ce_grayscale%2Cc_fit/FOOD_CATALOG/IMAGES/CMS/2025/2/16/dde749d2-67b2-42b8-a877-3fc05071dba3_2a5a1119-588e-451b-a939-07c438a97741.jpg"
+        image: "https://media-assets.swiggy.com/swiggy/image/upload/fl_lossy,f_auto,q_auto,w_800,c_fit/FOOD_CATALOG/IMAGES/CMS/2025/2/16/dde749d2-67b2-42b8-a877-3fc05071dba3_2a5a1119-588e-451b-a939-07c438a97741.jpg"
     },
     {
         name: "Poori",
@@ -39,7 +39,7 @@ const foods = [
         price: 35,
         category: "Tiffin",
         description: "Traditional upma with vegetables",
-        image: "https://media-assets.swiggy.com/swiggy/image/upload/fl_lossy%2Cf_auto%2Cq_auto%2Cw_300%2Ch_300%2Ce_grayscale%2Cc_fit/h3xvytpo4dxkiebnrtfu"
+        image: "https://media-assets.swiggy.com/swiggy/image/upload/fl_lossy,f_auto,q_auto,w_800/h3xvytpo4dxkiebnrtfu"
     },
 
     // LUNCH
@@ -69,7 +69,7 @@ const foods = [
         price: 60,
         category: "Lunch",
         description: "Cooling curd rice with seasoning",
-        image: "https://media-assets.swiggy.com/swiggy/image/upload/fl_lossy%2Cf_auto%2Cq_auto%2Cw_300%2Ch_300%2Cc_fit/FOOD_CATALOG/IMAGES/CMS/2025/1/31/c4aab00f-05e6-4bae-8730-21fbcafa16ad_4aafeca8-2109-438d-a06d-07047dff5946.jpg"
+        image: "https://media-assets.swiggy.com/swiggy/image/upload/fl_lossy,f_auto,q_auto,w_800,c_fit/FOOD_CATALOG/IMAGES/CMS/2025/1/31/c4aab00f-05e6-4bae-8730-21fbcafa16ad_4aafeca8-2109-438d-a06d-07047dff5946.jpg"
     },
 
     // SNACKS
@@ -145,7 +145,7 @@ const foods = [
         price: 35,
         category: "Desserts",
         description: "Soft milk dumplings in sugar syrup",
-        image: "https://media-assets.swiggy.com/swiggy/image/upload/fl_lossy%2Cf_auto%2Cq_auto%2Cw_400/oyusmirujwwiwtw9fu0m"
+        image: "https://media-assets.swiggy.com/swiggy/image/upload/fl_lossy,f_auto,q_auto,w_800/oyusmirujwwiwtw9fu0m"
     },
     {
         name: "Brownie",
@@ -159,7 +159,7 @@ const foods = [
         price: 45,
         category: "Desserts",
         description: "Soft paneer sweets in creamy milk",
-        image: "https://static.wixstatic.com/media/631137_f61f3ab0e8844976b95fdf3515d81c22~mv2.jpg/v1/fill/w_980%2Ch_1198%2Cal_c%2Cq_85%2Cusm_0.66_1.00_0.01%2Cenc_avif%2Cquality_auto/Artboard%201%20%281%29.jpg"
+        image: "https://static.wixstatic.com/media/631137_f61f3ab0e8844976b95fdf3515d81c22~mv2.jpg/v1/fill/w_980,h_1198,al_c,q_85,usm_0.66_1.00_0.01,enc_avif,quality_auto/Artboard%201%20%281%29.jpg"
     },
     {
         name: "Chocolate Cake",
@@ -182,7 +182,7 @@ const foods = [
         price: 30,
         category: "Drinks",
         description: "Refreshing fresh lime drink",
-        image: "https://media-assets.swiggy.com/swiggy/image/upload/fl_lossy%2Cf_auto%2Cq_auto/4cfdd92708968f3d9ed0513d7685d7d7"
+        image: "https://media-assets.swiggy.com/swiggy/image/upload/fl_lossy,f_auto,q_auto/4cfdd92708968f3d9ed0513d7685d7d7"
     },
     {
         name: "Mango Juice",
@@ -219,12 +219,10 @@ const seedFoods = async () => {
         await mongoose.connect(process.env.MONGO_URI);
         console.log("MongoDB Connected!");
 
-        // Remove unwanted food items
         await Food.deleteMany({
             name: { $in: ["Paneer Roll", "Veg Pulao"] }
         });
 
-        // Update or insert all 28 food items
         for (const food of foods) {
             await Food.findOneAndUpdate(
                 { name: food.name },
